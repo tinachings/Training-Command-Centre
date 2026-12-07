@@ -22,6 +22,7 @@ type ColleagueProcess = {
   assignedAssessor: string | null;
   process: {
     name: string;
+    active: boolean;
   };
   refresherRecord: ColleagueRefresherRecord | null;
 };
@@ -101,6 +102,7 @@ export async function GET() {
           process: {
             select: {
               name: true,
+              active: true,
             },
           },
           refresherRecord: {
@@ -123,12 +125,18 @@ export async function GET() {
   return NextResponse.json(
     colleagues.map(({ traineeProcesses, ...colleague }: ColleagueListItem) => ({
       ...colleague,
-      competentProcessCount: traineeProcesses.filter(isCompetentProcess).length,
+      competentProcessCount: traineeProcesses.filter((process) => process.process.active && isCompetentProcess(process)).length,
       refreshersDueCount: traineeProcesses.filter(
-        (process: ColleagueProcess) => isRefresherDue(process, dueSoonCutoff),
+        (process: ColleagueProcess) => process.process.active && isRefresherDue(process, dueSoonCutoff),
       ).length,
       status: colleague.archived ? 'Archived' : 'Active',
-      competencies: traineeProcesses.map((process: ColleagueProcess) => {
+      inactiveCompetencies: traineeProcesses.filter((process) => !process.process.active).map((process) => ({
+        traineeProcessId: process.id,
+        processName: process.process.name,
+        status: isCompetentProcess(process) ? 'Competent' : process.status,
+        competencySignOffDate: dateValue(process.competencySignOffDate),
+      })),
+      competencies: traineeProcesses.filter((process) => process.process.active).map((process: ColleagueProcess) => {
         const signedOffCompetent = hasCompetencySignOff(process);
 
         return {
