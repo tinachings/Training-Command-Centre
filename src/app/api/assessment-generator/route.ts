@@ -31,6 +31,7 @@ const assessmentGeneratorTraineeSelect = {
   traineeProcesses: {
     where: {
       assignmentStatus: activeAssignmentStatus,
+      process: { active: true },
       status: {
         not: 'Archived',
       },
@@ -115,6 +116,7 @@ export async function GET() {
           traineeProcesses: {
             some: {
               assignmentStatus: activeAssignmentStatus,
+              process: { active: true },
               status: {
                 not: 'Archived',
               },
@@ -243,6 +245,7 @@ export async function POST(request: Request) {
       id: traineeProcessId,
       traineeId,
       assignmentStatus: activeAssignmentStatus,
+      process: { active: true },
       status: {
         not: 'Archived',
       },
