@@ -324,6 +324,7 @@ export async function GET(request: Request) {
           {
             traineeProcess: {
               assignmentStatus: activeAssignmentStatus,
+              process: { active: true },
               status: {
                 not: 'Archived',
               },
@@ -369,6 +370,7 @@ export async function GET(request: Request) {
           notIn: ['Archived', 'Completed', 'Competent'],
         },
         assignmentStatus: activeAssignmentStatus,
+        process: { active: true },
         stage: {
           not: 'Competent',
         },
@@ -425,6 +427,7 @@ export async function GET(request: Request) {
         },
         traineeProcess: {
           assignmentStatus: activeAssignmentStatus,
+          process: { active: true },
           status: {
             not: 'Archived',
           },
@@ -472,6 +475,7 @@ export async function GET(request: Request) {
     prisma.traineeProcess.findMany({
       where: {
         assignmentStatus: activeAssignmentStatus,
+        process: { active: true },
         status: {
           not: 'Archived',
         },
