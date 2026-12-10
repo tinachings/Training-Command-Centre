@@ -132,6 +132,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       },
       process: {
         select: {
+          active: true,
           name: true,
         },
       },
@@ -143,6 +144,10 @@ export async function PATCH(request: Request, context: RouteContext) {
       { error: 'Training pipeline item not found.' },
       { status: 404 },
     );
+  }
+
+  if (!current.process.active) {
+    return NextResponse.json({ error: 'This process is inactive in Settings.' }, { status: 409 });
   }
 
   if (current.assignmentStatus !== activeAssignmentStatus) {

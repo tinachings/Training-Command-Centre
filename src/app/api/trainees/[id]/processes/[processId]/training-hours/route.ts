@@ -43,6 +43,7 @@ type TrainingHoursAssignment = {
     };
   };
   process: {
+    active: boolean;
     id: number;
     name: string;
     recommendedTrainingHours: DecimalLike | null;
@@ -229,6 +230,7 @@ async function getAssignment(traineeId: number, traineeProcessId: number) {
       },
       process: {
         select: {
+          active: true,
           id: true,
           name: true,
           recommendedTrainingHours: true,
@@ -494,6 +496,10 @@ export async function PUT(request: Request, context: RouteContext) {
       { error: 'Process assignment not found for this trainee.' },
       { status: 404 },
     );
+  }
+
+  if (!assignment.process.active) {
+    return NextResponse.json({ error: 'This process is inactive in Settings.' }, { status: 409 });
   }
 
   if (assignment.assignmentStatus !== activeAssignmentStatus) {

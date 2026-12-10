@@ -38,6 +38,7 @@ export async function GET() {
     include: {
       department: true,
       traineeProcesses: {
+        where: { process: { active: true } },
         select: {
           stage: true,
           status: true,

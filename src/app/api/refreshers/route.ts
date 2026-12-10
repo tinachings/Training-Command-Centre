@@ -60,6 +60,7 @@ export async function GET() {
     where: {
       traineeProcess: {
         assignmentStatus: activeAssignmentStatus,
+        process: { active: true },
         status: {
           not: 'Archived',
         },
@@ -149,6 +150,7 @@ export async function POST(request: Request) {
     where: {
       id: traineeProcessId,
       assignmentStatus: activeAssignmentStatus,
+      process: { active: true },
       status: {
         not: 'Archived',
       },

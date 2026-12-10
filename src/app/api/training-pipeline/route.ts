@@ -111,6 +111,7 @@ export async function GET(request: Request) {
   const assignments = await prisma.traineeProcess.findMany({
     where: {
       assignmentStatus: activeAssignmentStatus,
+      process: { active: true },
       stage: {
         in: visibleStages,
       },

@@ -31,6 +31,7 @@ type ProcessAssignment = {
   trainingStartDate: string | null;
   nextAction: string | null;
   process: {
+    active: boolean;
     name: string;
   };
   trainee: {
@@ -201,7 +202,7 @@ export default function ProcessDetailPage() {
         >
           Back to profile
         </Link>
-        {assignment.assignmentStatus === 'ACTIVE' ? (
+        {assignment.process.active && assignment.assignmentStatus === 'ACTIVE' ? (
           <button
             type="button"
             onClick={() => setRemoveOpen(true)}
@@ -212,6 +213,9 @@ export default function ProcessDetailPage() {
         ) : null}
       </div>
 
+      {!assignment.process.active && (
+        <p className="rounded-xl bg-slate-100 p-4 text-sm">Inactive process — historical record retained. Reactivate in Settings to resume training.</p>
+      )}
       {assignment.assignmentStatus === 'NO_LONGER_REQUIRED' ? (
         <section className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
           <h3 className="font-semibold text-slate-900">No Longer Required</h3>

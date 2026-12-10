@@ -133,6 +133,10 @@ export async function PATCH(request: Request, context: RouteContext) {
     );
   }
 
+  if (!assignment.process.active) {
+    return NextResponse.json({ error: 'This process is inactive in Settings.' }, { status: 409 });
+  }
+
   if (assignment.assignmentStatus !== activeAssignmentStatus) {
     return NextResponse.json(
       { error: inactiveAssignmentMessage() },

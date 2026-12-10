@@ -55,6 +55,7 @@ type TraineeProcess = {
   process: {
     id: number;
     name: string;
+    active: boolean;
   };
   assessmentRecords: AssessmentRecord[];
   weeklyPlannerItems: WeeklyPlannerItem[];
@@ -153,26 +154,30 @@ export default function TraineeProfilePage() {
   );
   const activeAssignments = assignments.filter(
     (item) =>
+      item.process.active &&
       item.assignmentStatus === "ACTIVE" &&
       item.status !== "Competent" &&
       item.status !== "Archived",
   );
   const completedAssignments = assignments.filter(
     (item) =>
+      item.process.active &&
       item.assignmentStatus === "ACTIVE" &&
       (item.status === "Competent" || item.stage === "Competent"),
   );
   const noLongerRequiredAssignments = assignments.filter(
     (item) => item.assignmentStatus === "NO_LONGER_REQUIRED",
   );
+  const inactiveAssignments = assignments.filter((item) => !item.process.active && item.assignmentStatus === "ACTIVE");
   const history = assignments.flatMap((item) => item.assessmentRecords);
-  const plannerItems = assignments.flatMap((item) => item.weeklyPlannerItems);
-  const refresherItems = assignments.flatMap((item) =>
+  const plannerItems = assignments.filter((item) => item.process.active).flatMap((item) => item.weeklyPlannerItems);
+  const refresherItems = assignments.filter((item) => item.process.active).flatMap((item) =>
     item.refresherRecord ? [item.refresherRecord] : [],
   );
-  const followUpActions = assignments.flatMap((item) => item.followUpActions);
+  const followUpActions = assignments.filter((item) => item.process.active).flatMap((item) => item.followUpActions);
   const flaggedAssignments = assignments.filter(
     (item) =>
+      item.process.active &&
       item.followUpFlag &&
       item.followUpFlag !== "NONE" &&
       item.followUpActions.length === 0,
@@ -496,6 +501,19 @@ export default function TraineeProfilePage() {
         </article>
       </section>
 
+      {inactiveAssignments.length > 0 && (
+        <details className="rounded-2xl border border-slate-200 p-4">
+          <summary className="cursor-pointer font-semibold">Show inactive processes ({inactiveAssignments.length})</summary>
+          <ul className="mt-3 space-y-2 text-sm text-slate-700">
+            {inactiveAssignments.map((item) => (
+              <li key={item.id} className="rounded-xl bg-slate-50 p-3">
+                {item.process.name} | Inactive | Historical stage: {item.stage} | Sign-off: {item.competencySignOffDate?.slice(0, 10) ?? "-"}
+                {" "}<Link className="text-sky-700 underline" href={`/trainees/${trainee.id}/processes/${item.id}`}>View record</Link>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {noLongerRequiredAssignments.length ? (
         <section className="rounded-2xl border border-slate-200 p-4">
           <h3 className="text-lg font-semibold">No Longer Required</h3>

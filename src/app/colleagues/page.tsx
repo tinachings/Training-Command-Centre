@@ -39,6 +39,7 @@ type ColleagueListItem = {
   refreshersDueCount: number;
   status: string;
   competencies: ColleagueCompetency[];
+  inactiveCompetencies: Pick<ColleagueCompetency, 'traineeProcessId' | 'processName' | 'status' | 'competencySignOffDate'>[];
 };
 
 type DepartmentOption = {
@@ -1472,6 +1473,19 @@ export default function ColleaguesPage() {
                               ) : null}
                             </tbody>
                           </table>
+                          {colleague.inactiveCompetencies.length > 0 && (
+                            <details className="mt-4 rounded-xl border border-slate-200 p-3 text-sm">
+                              <summary className="cursor-pointer font-medium text-slate-600">Show inactive processes ({colleague.inactiveCompetencies.length})</summary>
+                              <ul className="mt-3 space-y-2">
+                                {colleague.inactiveCompetencies.map((item) => (
+                                  <li key={item.traineeProcessId} className="rounded-lg bg-slate-50 p-3">
+                                    <span className="font-medium">{item.processName}</span> — Inactive | Historical status: {item.status} | Sign-off: {formatDate(item.competencySignOffDate)}
+                                    {' '}<a className="text-sky-700 underline" href={`/trainees/${colleague.id}/processes/${item.traineeProcessId}`}>View record</a>
+                                  </li>
+                                ))}
+                              </ul>
+                            </details>
+                          )}
                         </div>
                       </td>
                     </tr>

@@ -203,6 +203,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       id,
       traineeProcess: {
         assignmentStatus: activeAssignmentStatus,
+        process: { active: true },
         status: {
           not: 'Archived',
         },

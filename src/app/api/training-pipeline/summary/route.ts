@@ -34,6 +34,7 @@ export async function GET(request: Request) {
     prisma.traineeProcess.findMany({
       where: {
         assignmentStatus: activeAssignmentStatus,
+        process: { active: true },
         status: {
           not: 'Archived',
         },
